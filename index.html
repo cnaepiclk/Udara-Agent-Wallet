@@ -184,7 +184,7 @@
         .spacer { width: 50px; flex-shrink: 0; }
 
         /* --- BANK VIEW & MANAGEMENT VIEW --- */
-        #bankView, #managementView, #cashBookView {
+        #bankView, #managementView, #cashBookView, #comndView {
             display: none;
             position: fixed;
             top: 0;
@@ -194,6 +194,11 @@
             background-color: #f4f4f9;
             z-index: 100;
             flex-direction: column;
+        }
+        
+        /* Style specific for Comnd View to match Home */
+        #comndView {
+            background-color: #6200ea; 
         }
 
         .header {
@@ -466,7 +471,14 @@
                 <button class="bank-btn" onclick="openBank('iPay')"><img src="https://i.postimg.cc/jjfL44p4/unnamed-(1).jpg" alt="iPay" class="btn-img"></button>
                 <button class="bank-btn" onclick="openBank('EzCash')"><img src="https://i.postimg.cc/kGsVtM0b/ezcash-thumb.jpg" alt="EzCash" class="btn-img"></button>
                 <button class="bank-btn" onclick="openBank('Personal')"><img src="https://i.postimg.cc/sXvyJjGz/images-(1).png" alt="Personal" class="btn-img"></button>
-                <button class="bank-btn" onclick="openBank('Binance')"><img src="https://upload.wikimedia.org/wikipedia/commons/5/57/Binance_Logo.png" alt="Binance" class="btn-img"></button>
+                
+                <!-- MODIFIED: Binance -> Comnd -->
+                <button class="bank-btn" onclick="openComndMenu()">
+                    <div style="display:flex; flex-direction:column; align-items:center;">
+                        <img src="https://i.postimg.cc/Jh4rKF4x/images-(3).png" alt="Comnd" class="btn-img" style="height:50px; width:auto;">
+                        <span style="font-size:14px; margin-top:5px; color:#6200ea;">Comnd</span>
+                    </div>
+                </button>
 
                 <!-- MIDDLE TOP: Banks -->
                 <button class="bank-btn" onclick="openBank('BOC')"><img src="https://i.postimg.cc/t4XjM4Q3/Boc.png" alt="BOC" class="btn-img"></button>
@@ -530,6 +542,33 @@
             <div class="cashbook-actions">
                 <button id="cashInBtn" class="cashbook-btn" onclick="handleCashBookEntry('in')">CASH IN</button>
                 <button id="cashOutBtn" class="cashbook-btn" onclick="handleCashBookEntry('out')">CASH OUT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. COMND SUBMENU (NEW) -->
+    <div id="comndView">
+        <div class="header">
+            <button class="back-btn" onclick="closeComndMenu()">&#8592;</button>
+            <span class="bank-title">Comnd Menu</span>
+        </div>
+        <div class="home-scroll-area">
+            <div class="container">
+                <!-- Button 1: Frenando -->
+                <button class="bank-btn" onclick="openBank('Frenando')" style="flex-direction:column; justify-content:space-evenly;">
+                    <img src="https://i.postimg.cc/Jh4rKF4x/images-(3).png" class="btn-img" style="height:50px;">
+                    <span style="font-size:14px; color:#6200ea;">Frenando</span>
+                </button>
+                <!-- Button 2: Bandara -->
+                <button class="bank-btn" onclick="openBank('Bandara')" style="flex-direction:column; justify-content:space-evenly;">
+                    <img src="https://i.postimg.cc/Jh4rKF4x/images-(3).png" class="btn-img" style="height:50px;">
+                    <span style="font-size:14px; color:#6200ea;">Bandara</span>
+                </button>
+                <!-- Button 3: Other -->
+                <button class="bank-btn" onclick="openBank('Other')" style="flex-direction:column; justify-content:space-evenly;">
+                    <img src="https://i.postimg.cc/Jh4rKF4x/images-(3).png" class="btn-img" style="height:50px;">
+                    <span style="font-size:14px; color:#6200ea;">Other</span>
+                </button>
             </div>
         </div>
     </div>
@@ -615,7 +654,18 @@
             modalOverlay.style.display = 'none';
         }
 
-        // --- MAIN APP LOGIC (unchanged from before) ---
+        // --- NEW COMND MENU FUNCTIONS ---
+        function openComndMenu() {
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('comndView').style.display = 'flex';
+        }
+
+        function closeComndMenu() {
+            document.getElementById('comndView').style.display = 'none';
+            document.getElementById('homeScreen').style.display = 'block';
+        }
+
+        // --- MAIN APP LOGIC ---
         window.onload = function() {
             const savedData = localStorage.getItem('bankingAppDateV4');
             if (savedData) {
@@ -662,7 +712,11 @@
 
         function openBank(bankName) {
             currentBank = bankName;
-            ['homeScreen', 'managementView', 'cashBookView'].forEach(id => document.getElementById(id).style.display = 'none');
+            // Hide ALL views including the new comndView
+            ['homeScreen', 'managementView', 'cashBookView', 'comndView'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.style.display = 'none';
+            });
             document.getElementById('bankView').style.display = 'flex';
             updateBankHeader();
             renderList();
@@ -675,7 +729,12 @@
         }
 
         function goBack() {
-            ['bankView', 'managementView', 'cashBookView'].forEach(id => document.getElementById(id).style.display = 'none');
+            // Hide ALL views
+            ['bankView', 'managementView', 'cashBookView', 'comndView'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.style.display = 'none';
+            });
+            // Always go back to Home
             document.getElementById('homeScreen').style.display = 'block';
             document.getElementById('amountInput').value = "";
             calculateAllTotals(); 
@@ -779,7 +838,10 @@
         function saveData() { localStorage.setItem('bankingAppDateV4', JSON.stringify(allData)); }
         document.getElementById("amountInput").addEventListener("keypress", (e) => { if (e.key === "Enter") addTransaction(); });
         function openManagementView() {
-            ['homeScreen', 'bankView', 'cashBookView'].forEach(id => document.getElementById(id).style.display = 'none');
+            ['homeScreen', 'bankView', 'cashBookView', 'comndView'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.style.display = 'none';
+            });
             document.getElementById('managementView').style.display = 'flex';
             renderManagementList();
         }
@@ -805,7 +867,10 @@
 
         // --- *** UPDATED CASH BOOK FUNCTIONS *** ---
         function openCashBookView() {
-            ['homeScreen', 'bankView', 'managementView'].forEach(id => document.getElementById(id).style.display = 'none');
+            ['homeScreen', 'bankView', 'managementView', 'comndView'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.style.display = 'none';
+            });
             document.getElementById('cashBookView').style.display = 'flex';
             renderCashBook();
         }
